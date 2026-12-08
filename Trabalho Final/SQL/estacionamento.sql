@@ -93,3 +93,51 @@ IDENTIFIED BY '1234';
 GRANT SELECT, INSERT, UPDATE, DELETE ON estacionamento.*
 TO 'user1'@'localhost';
 
+DELIMITER //
+
+CREATE TRIGGER liberar_vaga_apos_saida
+AFTER INSERT ON saidas
+FOR EACH ROW
+BEGIN
+    DECLARE vaga INT;
+
+    SELECT id_vaga
+    INTO vaga
+    FROM entradas
+    WHERE id_entrada = NEW.id_entrada;
+
+    UPDATE vagas
+    SET status = 'Livre'
+    WHERE id_vaga = vaga;
+END //
+
+DELIMITER ;
+
+
+CREATE VIEW vw_veiculos_estacionados AS
+SELECT
+    v.id_veiculo,
+    v.placa,
+    v.modelo,
+    c.nome AS cliente,
+    vg.numero AS vaga,
+    e.data_entrada,
+    e.hora_entrada
+FROM entradas e
+JOIN veiculos v
+    ON e.id_veiculo = v.id_veiculo
+JOIN clientes c
+    ON v.id_cliente = c.id_cliente
+JOIN vagas vg
+    ON e.id_vaga = vg.id_vaga
+LEFT JOIN saidas s
+    ON e.id_entrada = s.id_entrada
+WHERE s.id_saida IS NULL;
+
+SELECT * FROM vw_veiculos_estacionados;
+
+SHOW TRIGGERS;
+
+SHOW FULL TABLES;
+
+SHOW GRANTS FOR 'user1'@'localhost';
