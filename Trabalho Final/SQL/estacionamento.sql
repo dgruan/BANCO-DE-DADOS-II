@@ -133,11 +133,3 @@ JOIN vagas vg
 LEFT JOIN saidas s
     ON e.id_entrada = s.id_entrada
 WHERE s.id_saida IS NULL;
-
-SELECT * FROM vw_veiculos_estacionados;
-
-SHOW TRIGGERS;
-
-SHOW FULL TABLES;
-
-SHOW GRANTS FOR 'user1'@'localhost';
